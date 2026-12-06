@@ -171,7 +171,7 @@
       /* ---------- Home ---------- */
       .greeting { text-align: center; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.35); margin-bottom: 12px; }
       .greeting .hello { font-size: 1.5rem; font-weight: 900; margin: 0; }
-      .greeting .who { font-size: 0.95rem; font-weight: 600; margin: 4px 0 0; opacity: 0.92; }
+      .greeting .who { font-size: 0.95rem; font-weight: 600; margin: 4px 0 0; opacity: 0.92; text-wrap: balance; }
       @media (prefers-color-scheme: dark) { .greeting { color: var(--ink); text-shadow: none; } }
       .demo-wrap { width: 100%; max-width: 400px; }
       .demo-label { text-align: center; font-size: 0.78rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.3); margin: 0 0 8px; }
@@ -236,6 +236,9 @@
       }
       .hole.up .mole { transform: translate(-50%, 6%); }
       .hole.bonked .mole { transform: translate(-50%, 6%) scaleY(0.72); transition: transform 60ms ease-in; }
+      .hole.golden { --mole-body: #c98a04; --mole-belly: #ffd95e; --mole-nose: #b45309; }
+      .hole.golden .mole { filter: drop-shadow(0 0 6px rgba(245, 179, 1, 0.8)); }
+      .plus-one.golden { font-size: 1.5rem; }
       .mole svg { display: block; width: 100%; height: auto; }
       .plus-one {
         position: absolute; left: 50%; top: 6%; transform: translateX(-50%);
@@ -298,6 +301,48 @@
       }
       .switch[aria-checked="true"] { background: var(--accent); }
       .switch[aria-checked="true"]::after { left: 30px; }
+
+      /* ---------- Short viewports: keep score bar, all 9 holes and controls on screen ---------- */
+      @media (max-height: 700px) {
+        body { padding: 8px 10px 12px; }
+        header h1 { font-size: 1.5rem; margin: 0; }
+        .tagline { font-size: 0.85rem; margin: 0 0 6px; }
+        .screen { width: min(94vw, 460px); }
+        .panel { padding: 12px 14px 10px; border-radius: 12px; }
+        .panel h2 { font-size: 1.1rem; margin-bottom: 4px; }
+        .panel .sub { margin-bottom: 8px; font-size: 0.88rem; }
+        .btn { min-height: 42px; padding: 9px 22px; font-size: 0.95rem; }
+        .btn-plain { padding: 8px 18px; font-size: 0.9rem; }
+        .btn-row { margin-top: 10px; }
+        .btn-block { margin-top: 10px; }
+        .field-label { margin-top: 8px; }
+        .greeting { margin-bottom: 6px; }
+        .greeting .hello { font-size: 1.15rem; }
+        .demo-wrap { max-width: 280px; }
+        .demo-label { margin-bottom: 4px; }
+        .demo-score { margin: 4px 0 0; font-size: 0.95rem; }
+        .home-actions { margin-top: 10px; gap: 8px; }
+        .play-btn { font-size: 1.15rem; padding: 10px 48px; min-height: 48px; }
+        .link-btn { margin-top: 2px; }
+        .rules li { padding: 5px 0; font-size: 0.9rem; }
+        .scoreboard { gap: 6px; margin-bottom: 8px; }
+        .stat { padding: 4px 12px 6px; min-width: 84px; }
+        .stat .value { font-size: 1.4rem; }
+        .field { padding: 10px 8px 12px; gap: 8px 6px; border-radius: 16px; }
+        .field.demo { padding: 8px 6px 10px; gap: 6px 4px; }
+        .field-wrap { max-width: 360px; margin: 0 auto; }
+        .message { margin: 6px 0 0; font-size: 1rem; }
+        .game-controls { margin-top: 8px; }
+        .result-nums { margin: 2px 0; }
+        .result-nums .stat { min-width: 104px; }
+        .board h3 { margin: 8px 0 4px; }
+        .board li { padding: 4px 2px; }
+        .board-tabs { margin: 6px 0 2px; }
+        .guest-save { margin-top: 8px; padding: 8px 10px; font-size: 0.88rem; }
+        .new-best { margin: 4px 0 0; }
+        .setting-row { padding: 9px 0; }
+        .speed-desc { min-height: 0; margin: 8px 0 0; }
+      }
 
       @media (prefers-reduced-motion: reduce) {
         .mole { transition: none; }
@@ -366,11 +411,11 @@
         <p class="sub">Welcome aboard! Here is everything you need before your first game:</p>
         <ol class="rules">
           <li><span class="n">1</span><span>There is <b>one mole</b> hiding in the garden. It pops out of one of the <b>9 holes</b> — never two at once, so keep your eyes on all of them.</span></li>
-          <li><span class="n">2</span><span><b>Tap or click the mole</b> while it is up to whack it. Every whack scores <b>1 point</b>.</span></li>
-          <li><span class="n">3</span><span>You start with only <b>10 seconds</b> — but every whack adds <b>+1 second</b> back to the clock, up to a <b>maximum of 30 seconds</b>. Whacking is how you stay alive!</span></li>
-          <li><span class="n">4</span><span>The longer you play, the <b>faster</b> the mole pops up and ducks down — and it keeps speeding up, so even the best run always ends. Miss it and it escapes — no points lost, just time ticking away.</span></li>
+          <li><span class="n">2</span><span><b>Tap or click the mole</b> while it is up to whack it. Every whack scores <b>1 point</b>. Watch out for the <b>Golden mole</b> — it is rare, but worth <b>3 points</b> and <b>+2 seconds</b>!</span></li>
+          <li><span class="n">3</span><span>You start with only <b>10 seconds</b> — but every whack adds <b>+1 second</b> back to the clock, up to a <b>maximum of 30 seconds</b> on the clock. And every game lasts at most <b>45 seconds</b> in total, however well you play — so make every whack count!</span></li>
+          <li><span class="n">4</span><span>The longer you play, the <b>faster</b> the mole pops up and ducks down. Miss it and it escapes — no points lost, just time ticking away.</span></li>
           <li><span class="n">5</span><span>Build a <b>streak</b>: every <b>5 hits in a row</b> without the mole escaping earns <b>+2 bonus points</b>. Let one escape and the streak resets.</span></li>
-          <li><span class="n">6</span><span>Need a breather? Use the <b>Pause</b> button in the game, and the <b>Mute</b> button if you want it quiet. When the clock hits zero, the game ends — your score joins the <b>rankings for that difficulty</b> and your best is saved as your <b>high score</b>.</span></li>
+          <li><span class="n">6</span><span>Need a breather? Use the <b>Pause</b> button in the game, and the <b>Mute</b> button if you want it quiet. The game ends when the clock hits zero or after <b>45 seconds</b> of play. Guests play for fun — <b>sign in</b> to save your score to the <b>rankings for that difficulty</b>, where your best is kept as your <b>high score</b>.</span></li>
         </ol>
         <button class="btn btn-primary btn-block" type="button" id="guideDoneBtn">Got it — take me home</button>
         <div class="btn-row">
@@ -581,7 +626,8 @@
           hard:   { upMin: 480, upMax: 750,  gapMin: 110, gapMax: 260, desc: 'Hard — blink and it is gone. Only the fastest hands survive here.' }
         };
         var GAME_SECONDS = 10;
-        var TIME_CAP = 30; // the clock can never hold more than this, so every game ends
+        var TIME_CAP = 30; // the clock can never hold more than this
+        var GAME_MAX_SECONDS = 45; // no game lasts longer than this, however many moles you whack
 
         function $(id) { return document.getElementById(id); }
         function rand(min, max) { return Math.floor(min + Math.random() * (max - min)); }
@@ -721,7 +767,7 @@
           if (!currentUser) { show('auth'); return; }
           $('homeGreeting').textContent = 'Hello, ' + (currentUser.nickname || 'player') + '!';
           $('homeWho').textContent = currentUser.guest
-            ? 'Playing as a guest · Your high score this visit: ' + (currentUser.best || 0) + ' · Sign in to save scores to the rankings'
+            ? 'Playing as a guest · Best this visit: ' + (currentUser.best || 0) + ' · Sign in to save scores'
             : 'Signed in as ' + currentUser.email + ' · Your high score: ' + (currentUser.best || 0);
           $('signOutBtn').textContent = currentUser.guest ? 'Sign in / Create account' : 'Sign out';
           show('home');
@@ -949,9 +995,8 @@
           demoTimer = setTimeout(demoStep, rand(650, 1050));
         }
         function startDemo() {
-          stopDemo();
-          demoScore = 0; demoCurrent = -1;
-          $('demoScore').textContent = '0';
+          if (demoTimer) return; // already playing — keep it going and keep its score
+          demoCurrent = -1; // holes were cleared when we left Home; start from no mole up
           demoTimer = setTimeout(demoStep, 400);
         }
         function stopDemo() {
@@ -1002,7 +1047,7 @@
           field.appendChild(hole);
           holes.push(hole);
         }
-        var score = 0, timeLeft = GAME_SECONDS, elapsed = 0;
+        var score = 0, timeLeft = GAME_SECONDS, elapsed = 0, isGolden = false;
         var playing = false, activeHole = -1, lastHole = -1;
         var moleTimer = null, clockTimer = null;
         var streak = 0, paused = false, muted = false, prevSettings = null;
@@ -1021,8 +1066,10 @@
           if (activeHole >= 0) {
             holes[activeHole].classList.remove('up');
             holes[activeHole].classList.remove('bonked');
+            holes[activeHole].classList.remove('golden');
             activeHole = -1;
           }
+          isGolden = false;
           if (moleTimer) { clearTimeout(moleTimer); moleTimer = null; }
         }
         function moleUp() {
@@ -1031,11 +1078,15 @@
           if (idx === lastHole) idx = (idx + rand(1, 8)) % 9;
           lastHole = idx;
           activeHole = idx;
+          // About 1 in 10 moles is golden: worth 3 points and +2 seconds.
+          isGolden = Math.random() < 0.1;
+          holes[idx].classList.toggle('golden', isGolden);
           holes[idx].classList.add('up');
           sfxPop();
           var cfg = SPEEDS[speed];
           moleTimer = setTimeout(function () {
             streak = 0; // the mole escaped unhit — the streak is over
+            setMessage('Whack the mole!'); // clear any streak banner now the streak is gone
             updateHud();
             moleDown();
             if (playing) moleTimer = setTimeout(moleUp, rand(cfg.gapMin, cfg.gapMax) * ramp());
@@ -1047,17 +1098,20 @@
             e.preventDefault();
             if (!playing || paused || idx !== activeHole) return;
             // One whack = 1 point + 1 second (clock capped at TIME_CAP).
+            // A golden mole is worth 3 points and +2 seconds instead.
             // Streak bonus: every 5th hit in a row without an escape earns +2 extra points.
             streak += 1;
             var bonus = (streak % 5 === 0) ? 2 : 0;
-            score += 1 + bonus;
-            timeLeft = Math.min(timeLeft + 1, TIME_CAP);
+            var wasGolden = isGolden;
+            score += (wasGolden ? 3 : 1) + bonus;
+            timeLeft = Math.min(timeLeft + (wasGolden ? 2 : 1), TIME_CAP);
             sfxBonk();
             holeEl.classList.add('bonked');
             var tag = document.createElement('span');
-            tag.className = 'plus-one';
-            tag.textContent = bonus ? '+1 +2' : '+1';
-            if (bonus) setMessage('Streak x' + streak + '! +2 bonus points!');
+            tag.className = 'plus-one' + (wasGolden ? ' golden' : '');
+            tag.textContent = wasGolden ? 'Golden! +3' : (bonus ? '+1 +2' : '+1');
+            if (wasGolden) setMessage('Golden mole! +3 points, +2 seconds!');
+            else if (bonus) setMessage('Streak x' + streak + '! +2 bonus points!');
             holeEl.appendChild(tag);
             setTimeout(function () { tag.remove(); }, 580);
             updateHud();
@@ -1080,7 +1134,7 @@
           playing = true; activeHole = -1; lastHole = -1;
           show('game');
           updateHud();
-          setMessage('Whack the mole, ' + currentUser.nickname + '! Each hit: +1 point, +1 second (clock max ' + TIME_CAP + 's). 5 hits in a row: +2 bonus!');
+          setMessage('Whack the mole, ' + currentUser.nickname + '! Each hit: +1 point, +1 second (clock max ' + TIME_CAP + 's). Game ends after ' + GAME_MAX_SECONDS + ' seconds at most. Golden mole: +3 points, +2 seconds! 5 hits in a row: +2 bonus!');
           startMusic();
           moleTimer = setTimeout(moleUp, 350);
           clockTimer = setInterval(function () {
@@ -1088,7 +1142,7 @@
             timeLeft--;
             elapsed++;
             updateHud();
-            if (timeLeft <= 0) endGame();
+            if (timeLeft <= 0 || elapsed >= GAME_MAX_SECONDS) endGame();
           }, 1000);
         }
 
