@@ -6,6 +6,9 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Whack-a-Mole</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
     <style>
       :root {
         color-scheme: light dark;
@@ -28,6 +31,8 @@
         --gold: #f5b301;
         --shadow: rgba(30, 50, 20, 0.25);
         --line: rgba(0, 0, 0, 0.12);
+        --font-display: "Press Start 2P", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+        --font-body: "Fredoka", "Trebuchet MS", "Segoe UI", Verdana, system-ui, sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -50,7 +55,7 @@
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       body {
-        font-family: "Trebuchet MS", "Segoe UI", Verdana, system-ui, sans-serif;
+        font-family: var(--font-body);
         color: var(--ink);
         background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 34%, var(--grass) 34.2%, var(--grass-dark) 100%);
         min-height: 100vh;
@@ -64,9 +69,11 @@
       header { text-align: center; max-width: 560px; }
       h1 {
         margin: 4px 0 2px;
-        font-size: clamp(2rem, 8vw, 3rem);
-        font-weight: 900;
-        letter-spacing: 0.5px;
+        font-family: var(--font-display);
+        font-size: clamp(1.05rem, 4.6vw, 1.6rem);
+        font-weight: 400;
+        letter-spacing: 1px;
+        line-height: 1.4;
         color: #fff;
         text-shadow: 0 3px 0 rgba(0,0,0,0.22), 0 6px 14px rgba(0,0,0,0.25);
       }
@@ -98,7 +105,7 @@
         width: 100%;
         box-shadow: 0 4px 0 var(--shadow);
       }
-      .panel h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 900; text-align: center; }
+      .panel h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: clamp(0.8rem, 3.4vw, 0.95rem); font-weight: 400; letter-spacing: 1px; line-height: 1.6; text-align: center; }
       .panel .sub { margin: 0 0 14px; text-align: center; font-size: 0.95rem; font-weight: 600; line-height: 1.5; opacity: 0.85; }
       .status { margin: 12px 0 0; font-size: 0.9rem; font-weight: 600; line-height: 1.45; text-align: center; }
       .status.err { color: #e03131; }
@@ -156,6 +163,7 @@
         background: transparent; color: var(--panel-ink); cursor: pointer;
       }
       .tab-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .tabs .tab-btn { padding: 12px 16px; }
       .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 4px; font-size: 0.8rem; font-weight: 800; letter-spacing: 1px; opacity: 0.6; }
       .divider::before, .divider::after { content: ""; flex: 1; border-top: 2px solid var(--line); }
       .google-btn {
@@ -233,6 +241,9 @@
         background: var(--accent); color: var(--accent-ink);
         font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
       }
+      /* The guide panel scrolls inside itself on short screens, so its
+         "Got it" and "Skip guide" buttons are never cut off at the bottom. */
+      #screen-guide .panel { max-height: calc(100dvh - 140px); overflow-y: auto; }
 
       /* ---------- Game field ---------- */
       .scoreboard { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 16px; }
@@ -241,8 +252,8 @@
         border-radius: 14px; padding: 8px 18px 10px; min-width: 104px;
         text-align: center; box-shadow: 0 4px 0 var(--shadow);
       }
-      .stat .label { display: block; font-size: 0.72rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; opacity: 0.65; }
-      .stat .value { display: block; font-size: 1.9rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+      .stat .label { display: block; font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; opacity: 0.65; white-space: nowrap; }
+      .stat .value { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 400; line-height: 1.3; font-variant-numeric: tabular-nums; }
       .stat.time-low .value { color: #e03131; animation: pulse 0.5s infinite alternate; }
       @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.12); } }
       .field-wrap { width: 100%; }
@@ -273,23 +284,23 @@
       .mole {
         position: absolute; left: 50%; bottom: 8%; width: 74%;
         transform: translate(-50%, 105%); transition: transform 130ms ease-out;
-        z-index: 2; pointer-events: none;
+        z-index: 2;
       }
       .hole.up .mole { transform: translate(-50%, 6%); }
       .hole.bonked .mole { transform: translate(-50%, 6%) scaleY(0.72); transition: transform 60ms ease-in; }
       .hole.golden { --mole-body: #c98a04; --mole-belly: #ffd95e; --mole-nose: #b45309; }
       .hole.golden .mole { filter: drop-shadow(0 0 6px rgba(245, 179, 1, 0.8)); }
-      .plus-one.golden { font-size: 1.5rem; }
+      .plus-one.golden { font-size: 1.1rem; }
       .mole svg { display: block; width: 100%; height: auto; }
       .plus-one {
         position: absolute; left: 50%; top: 6%; transform: translateX(-50%);
-        font-size: 1.35rem; font-weight: 900; color: var(--gold);
+        font-family: var(--font-display); font-size: 1rem; font-weight: 400; color: var(--gold);
         text-shadow: 0 2px 0 rgba(0,0,0,0.35); z-index: 5; pointer-events: none;
         animation: floatUp 0.55s ease-out forwards;
       }
       @keyframes floatUp { from { opacity: 1; transform: translate(-50%, 6px); } to { opacity: 0; transform: translate(-50%, -26px); } }
-      .message { min-height: 1.6em; text-align: center; font-size: 1.15rem; font-weight: 800; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.35); margin: 12px 0 0; max-width: 480px; }
-      @media (prefers-color-scheme: dark) { .message { color: var(--ink); text-shadow: none; } }
+      .message { min-height: 1.6em; text-align: center; font-size: 1.25rem; font-weight: 700; color: #fff; background: rgba(20, 40, 15, 0.55); border-radius: 999px; padding: 6px 16px; margin: 12px 0 0; max-width: 480px; }
+      @media (prefers-color-scheme: dark) { .message { color: #fff; background: rgba(0, 0, 0, 0.45); } }
 
       /* ---------- Difficulty ---------- */
       .speeds { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
@@ -306,7 +317,7 @@
       .result-nums .stat { box-shadow: none; border: 2px solid var(--line); min-width: 128px; }
       .new-best { text-align: center; font-weight: 900; color: #b97e04; margin: 6px 0 0; font-size: 1.05rem; }
       .board { width: 100%; }
-      .board h3 { margin: 16px 0 6px; font-size: 1.05rem; font-weight: 900; text-align: center; }
+      .board h3 { margin: 16px 0 6px; font-family: var(--font-display); font-size: 0.85rem; font-weight: 400; letter-spacing: 1px; line-height: 1.5; text-align: center; }
       .board ol { list-style: none; margin: 0; padding: 0; }
       .board li { display: flex; align-items: center; gap: 10px; padding: 7px 2px; border-top: 1px solid var(--line); font-weight: 700; }
       .board li:first-child { border-top: none; }
@@ -322,6 +333,9 @@
       .board-tabs .tab-btn { flex: 0 0 auto; padding: 7px 14px; min-height: 38px; font-size: 0.88rem; }
       .game-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
       .guest-save { margin: 14px 0 0; padding: 12px 14px; border: 2px dashed var(--gold); border-radius: 12px; text-align: center; font-weight: 600; line-height: 1.5; font-size: 0.95rem; }
+      /* For ~700ms after the results appear, its buttons are dimmed and
+         ignore taps, so rapid end-of-game tapping cannot hit them by accident. */
+      #screen-over.guarded .btn, #screen-over.guarded .tab-btn { opacity: 0.55; }
 
       /* ---------- Settings ---------- */
       .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); }
@@ -346,11 +360,11 @@
       /* ---------- Short viewports: keep score bar, all 9 holes and controls on screen ---------- */
       @media (max-height: 700px) {
         body { padding: 8px 10px 12px; }
-        header h1 { font-size: 1.5rem; margin: 0; }
+        header h1 { font-size: 1rem; margin: 0; }
         .tagline { font-size: 0.85rem; margin: 0 0 6px; }
         .screen { width: min(94vw, 460px); }
         .panel { padding: 12px 14px 10px; border-radius: 12px; }
-        .panel h2 { font-size: 1.1rem; margin-bottom: 4px; }
+        .panel h2 { font-size: 0.8rem; margin-bottom: 4px; }
         .panel .sub { margin-bottom: 8px; font-size: 0.88rem; }
         .btn { min-height: 42px; padding: 9px 22px; font-size: 0.95rem; }
         .btn-plain { padding: 8px 18px; font-size: 0.9rem; }
@@ -368,7 +382,7 @@
         .rules li { padding: 5px 0; font-size: 0.9rem; }
         .scoreboard { gap: 6px; margin-bottom: 8px; }
         .stat { padding: 4px 12px 6px; min-width: 84px; }
-        .stat .value { font-size: 1.4rem; }
+        .stat .value { font-size: 1rem; }
         .field { padding: 10px 8px 12px; gap: 8px 6px; border-radius: 16px; }
         .field.demo { padding: 8px 6px 10px; gap: 6px 4px; }
         .field-wrap { max-width: 360px; margin: 0 auto; }
@@ -532,9 +546,9 @@
         <h2>Choose your difficulty</h2>
         <p class="sub">How fast is that mole feeling today?</p>
         <div class="speeds" role="group" aria-label="Difficulty">
-          <button class="speed-btn" type="button" data-speed="easy" aria-pressed="false">Easy</button>
-          <button class="speed-btn" type="button" data-speed="normal" aria-pressed="true">Normal</button>
-          <button class="speed-btn" type="button" data-speed="hard" aria-pressed="false">Hard</button>
+          <button class="speed-btn" type="button" data-speed="easy" aria-pressed="false">Easy ★</button>
+          <button class="speed-btn" type="button" data-speed="normal" aria-pressed="true">Normal ★★</button>
+          <button class="speed-btn" type="button" data-speed="hard" aria-pressed="false">Hard ★★★</button>
         </div>
         <p class="speed-desc" id="speedDesc"></p>
         <button class="btn btn-primary btn-block" type="button" id="startBtn">Start Game</button>
@@ -895,6 +909,28 @@
 
         function profileKey(email) { return String(email || '').toLowerCase(); }
 
+        /* Guest best/avatar persist on this device (localStorage), keyed by
+           nickname — guests never send scores to the leaderboard, this is
+           local-only so a returning guest keeps their best and picture. */
+        function guestStoreKey(nick) { return 'whack-a-mole-guest-' + String(nick || '').trim().toLowerCase(); }
+        function loadGuestSaved(nick) {
+          try {
+            if (!window.localStorage) return null;
+            var raw = localStorage.getItem(guestStoreKey(nick));
+            if (!raw) return null;
+            var d = JSON.parse(raw);
+            return { best: d.best || 0, avatar: d.avatar || 'mole' };
+          } catch (e) { return null; }
+        }
+        function saveGuest() {
+          if (!currentUser || !currentUser.guest) return;
+          try {
+            if (!window.localStorage) return;
+            localStorage.setItem(guestStoreKey(currentUser.nickname), JSON.stringify({ best: currentUser.best || 0, avatar: currentUser.avatar || 'mole' }));
+            localStorage.setItem('whack-a-mole-guest-last', currentUser.nickname || '');
+          } catch (e) {}
+        }
+
         function saveProfile() {
           if (!currentUser || currentUser.guest) return;
           var key = profileKey(currentUser.email);
@@ -1053,7 +1089,9 @@
           sfxClick();
           pendingGuest = true;
           $('greetTitle').textContent = 'Hello, guest!';
-          $('nickInput').value = '';
+          // Offer the last guest nickname again, so a returning guest keeps
+          // their best score and picture instead of starting from zero.
+          try { $('nickInput').value = (window.localStorage && localStorage.getItem('whack-a-mole-guest-last')) || ''; } catch (e) { $('nickInput').value = ''; }
           $('nickStatus').textContent = '';
           show('nickname');
           $('nickInput').focus();
@@ -1067,7 +1105,9 @@
           if (nick.length < 2) { st.textContent = 'Please pick a nickname (at least 2 characters).'; st.classList.add('err'); $('nickInput').focus(); return; }
           if (pendingGuest) {
             pendingGuest = false;
-            currentUser = { email: '', nickname: nick, best: 0, avatar: 'mole', isNew: true, guest: true };
+            var saved = loadGuestSaved(nick);
+            currentUser = { email: '', nickname: nick, best: saved ? saved.best : 0, avatar: saved ? saved.avatar : 'mole', isNew: true, guest: true };
+            saveGuest();
             sfxClick();
             goHome();
             return;
@@ -1112,6 +1152,7 @@
         }
         Array.prototype.forEach.call(document.querySelectorAll('[data-board]'), function (btn) {
           btn.addEventListener('click', function () {
+            if (btn.getAttribute('data-board') === 'over' && Date.now() < overGuardUntil) return;
             var which = btn.getAttribute('data-board');
             boardFilters[which] = btn.getAttribute('data-filter');
             Array.prototype.forEach.call(document.querySelectorAll('[data-board="' + which + '"]'), function (b) {
@@ -1211,7 +1252,8 @@
           b.addEventListener('click', function () {
             if (!currentUser) return;
             currentUser.avatar = id;
-            saveProfile(); // signed-in: saved to Firestore; guests: kept for this visit only
+            saveProfile(); // signed-in: saved to Firestore
+            saveGuest(); // guests: saved on this device, restored on re-entry
             renderMiniAvatar();
             renderProfile();
             sfxClick();
@@ -1242,6 +1284,7 @@
           if (nick.length < 2) { $('profileStatus').textContent = 'Nickname needs at least 2 characters.'; $('profileStatus').classList.add('err'); $('profileNickInput').focus(); return; }
           currentUser.nickname = nick;
           saveProfile();
+          saveGuest();
           $('profileStatus').textContent = 'Nickname saved!';
           $('profileStatus').classList.remove('err');
           sfxClick();
@@ -1293,6 +1336,7 @@
 
         var score = 0, timeLeft = GAME_SECONDS, elapsed = 0, isGolden = false;
         var playing = false, activeHole = -1, lastHole = -1;
+        var overGuardUntil = 0; // results buttons ignore taps until this time (ms)
         var moleTimer = null, clockTimer = null;
         var streak = 0, paused = false, muted = false, prevSettings = null;
 
@@ -1337,36 +1381,64 @@
           }, rand(cfg.upMin, cfg.upMax) * ramp());
         }
 
+        /* The whole visible mole is clickable: the hole takes taps on itself,
+           the mole takes taps on its face, and the field catches taps that land
+           just outside a hole's box but still on the mole's face (its face sits
+           near the hole's top edge, where a tap can slip past the hole). */
+        function whackHole(idx) {
+          var holeEl = holes[idx];
+          if (!playing || paused || idx !== activeHole) return;
+          if (holeEl.classList.contains('bonked')) return; // already whacked this mole
+          // One whack = 1 point + 1 second (clock capped at TIME_CAP).
+          // A golden mole is worth 3 points and +2 seconds instead.
+          // Streak bonus: every 5th hit in a row without an escape earns +2 extra points.
+          streak += 1;
+          var bonus = (streak % 5 === 0) ? 2 : 0;
+          var wasGolden = isGolden;
+          score += (wasGolden ? 3 : 1) + bonus;
+          timeLeft = Math.min(timeLeft + (wasGolden ? 2 : 1), TIME_CAP);
+          sfxBonk();
+          holeEl.classList.add('bonked');
+          var tag = document.createElement('span');
+          tag.className = 'plus-one' + (wasGolden ? ' golden' : '');
+          tag.textContent = wasGolden ? 'Golden! +3' : (bonus ? '+1 +2' : '+1');
+          if (wasGolden) setMessage('Golden mole! +3 points, +2 seconds!');
+          else if (bonus) setMessage('Streak x' + streak + '! +2 bonus points!');
+          holeEl.appendChild(tag);
+          setTimeout(function () { tag.remove(); }, 580);
+          updateHud();
+          if (moleTimer) { clearTimeout(moleTimer); moleTimer = null; }
+          setTimeout(function () {
+            moleDown();
+            if (playing && !paused) moleTimer = setTimeout(moleUp, rand(120, 300) * ramp());
+          }, 120);
+        }
+
         holes.forEach(function (holeEl, idx) {
           holeEl.addEventListener('pointerdown', function (e) {
             e.preventDefault();
-            if (!playing || paused || idx !== activeHole) return;
-            // One whack = 1 point + 1 second (clock capped at TIME_CAP).
-            // A golden mole is worth 3 points and +2 seconds instead.
-            // Streak bonus: every 5th hit in a row without an escape earns +2 extra points.
-            streak += 1;
-            var bonus = (streak % 5 === 0) ? 2 : 0;
-            var wasGolden = isGolden;
-            score += (wasGolden ? 3 : 1) + bonus;
-            timeLeft = Math.min(timeLeft + (wasGolden ? 2 : 1), TIME_CAP);
-            sfxBonk();
-            holeEl.classList.add('bonked');
-            var tag = document.createElement('span');
-            tag.className = 'plus-one' + (wasGolden ? ' golden' : '');
-            tag.textContent = wasGolden ? 'Golden! +3' : (bonus ? '+1 +2' : '+1');
-            if (wasGolden) setMessage('Golden mole! +3 points, +2 seconds!');
-            else if (bonus) setMessage('Streak x' + streak + '! +2 bonus points!');
-            holeEl.appendChild(tag);
-            setTimeout(function () { tag.remove(); }, 580);
-            updateHud();
-            if (moleTimer) { clearTimeout(moleTimer); moleTimer = null; }
-            var cfg = SPEEDS[speed];
-            setTimeout(function () {
-              moleDown();
-              if (playing && !paused) moleTimer = setTimeout(moleUp, rand(120, 300) * ramp());
-            }, 120);
-            void cfg;
+            whackHole(idx);
           });
+          // The mole's face is what players aim at — let the mole itself take
+          // the tap, instead of relying on the tap landing on the hole.
+          holeEl.querySelector('.mole').addEventListener('pointerdown', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            whackHole(idx);
+          });
+        });
+
+        // A tap on the field just outside a hole's box, but still on the
+        // visible mole, still counts as a whack.
+        field.addEventListener('pointerdown', function (e) {
+          if (!playing || paused || activeHole < 0) return;
+          var r = holes[activeHole].querySelector('.mole').getBoundingClientRect();
+          var m = 10; // small forgiveness margin around the visible mole
+          if (e.clientX >= r.left - m && e.clientX <= r.right + m &&
+              e.clientY >= r.top - m && e.clientY <= r.bottom + m) {
+            e.preventDefault();
+            whackHole(activeHole);
+          }
         });
 
         function startGame() {
@@ -1378,7 +1450,7 @@
           playing = true; activeHole = -1; lastHole = -1;
           show('game');
           updateHud();
-          setMessage('Whack the mole, ' + currentUser.nickname + '! Each hit: +1 point, +1 second (clock max ' + TIME_CAP + 's). Game ends after ' + GAME_MAX_SECONDS + ' seconds at most. Golden mole: +3 points, +2 seconds! 5 hits in a row: +2 bonus!');
+          setMessage('Whack the mole, ' + currentUser.nickname + '! +1 point, +1 second per hit.');
           startMusic();
           moleTimer = setTimeout(moleUp, 350);
           clockTimer = setInterval(function () {
@@ -1401,6 +1473,7 @@
           var wasBest = currentUser.best || 0;
           var isNewBest = score > wasBest;
           if (isNewBest) currentUser.best = score;
+          saveGuest(); // guests: best score kept on this device
           recordScore(score, speed);
           saveProfile();
           $('finalScore').textContent = score;
@@ -1416,11 +1489,16 @@
             score > 0   ? 'The mole was quick this time, ' + currentUser.nickname + '. Go again!' :
                           'No moles whacked — they were too sneaky. Try again!';
           renderAllBoards();
+          // Guard the results buttons briefly: taps still landing from the
+          // game must not hit Try Again / Share / Sign in by accident.
+          overGuardUntil = Date.now() + 700;
+          $('screen-over').classList.add('guarded');
+          setTimeout(function () { $('screen-over').classList.remove('guarded'); }, 700);
           show('over');
         }
 
-        $('againBtn').addEventListener('click', function () { sfxClick(); startGame(); });
-        $('overHomeBtn').addEventListener('click', function () { sfxClick(); goHome(); });
+        $('againBtn').addEventListener('click', function () { if (Date.now() < overGuardUntil) return; sfxClick(); startGame(); });
+        $('overHomeBtn').addEventListener('click', function () { if (Date.now() < overGuardUntil) return; sfxClick(); goHome(); });
         $('quitBtn').addEventListener('click', function () {
           playing = false;
           paused = false;
@@ -1468,6 +1546,7 @@
 
         /* ---------------- Share score & guest save prompt ---------------- */
         $('shareBtn').addEventListener('click', function () {
+          if (Date.now() < overGuardUntil) return;
           var text = 'I scored ' + score + ' points in Whack-a-Mole (' + speed + ' mode)! My high score is ' +
             (currentUser ? currentUser.best || 0 : 0) + '. Can you beat it?';
           var st = $('shareStatus');
@@ -1482,6 +1561,7 @@
           }
         });
         $('guestSignInBtn').addEventListener('click', function () {
+          if (Date.now() < overGuardUntil) return;
           sfxClick();
           currentUser = null;
           setAuthMode('signin');
