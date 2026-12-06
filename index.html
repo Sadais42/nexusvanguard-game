@@ -87,6 +87,9 @@
       /* ---------- Screens ---------- */
       .screen { display: none; width: min(94vw, 520px); flex-direction: column; align-items: center; }
       .screen.active { display: flex; }
+      /* While a game is running, lock the page so a swipe cannot scroll it (mobile). */
+      body.playing { overflow: hidden; overscroll-behavior: none; }
+      #screen-game { overscroll-behavior: none; }
       .panel {
         background: var(--panel);
         color: var(--panel-ink);
@@ -180,7 +183,44 @@
       @media (prefers-color-scheme: dark) { .demo-score { color: var(--ink); text-shadow: none; } }
       .home-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 20px; width: 100%; }
       .play-btn { font-size: 1.4rem; padding: 16px 64px; min-height: 60px; }
-      .home-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+      .home-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+      .icon-btn {
+        width: 50px; height: 50px; min-height: 50px; padding: 0;
+        border-radius: 50%; border: none; cursor: pointer;
+        background: var(--panel); color: var(--panel-ink);
+        font: inherit; font-size: 1.5rem; font-weight: 900; line-height: 1;
+        box-shadow: 0 4px 0 var(--shadow);
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+      /* Profile button, top-left corner of the Home screen */
+      #screen-home { position: relative; }
+      .profile-btn {
+        position: absolute; top: 0; left: 0;
+        width: 48px; height: 48px; padding: 2px;
+        border-radius: 50%; border: 3px solid #fff;
+        background: var(--panel); cursor: pointer;
+        box-shadow: 0 3px 8px var(--shadow);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .profile-btn span { display: block; width: 100%; height: 100%; }
+      .profile-btn svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+      .profile-big {
+        width: 96px; height: 96px; margin: 4px auto 12px;
+        border-radius: 50%; border: 4px solid var(--gold);
+        overflow: hidden; box-shadow: 0 4px 10px var(--shadow);
+      }
+      .profile-big svg { width: 100%; height: 100%; display: block; }
+      .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 4px; }
+      .avatar-pick {
+        aspect-ratio: 1; padding: 3px; border-radius: 50%;
+        border: 3px solid transparent; background: transparent; cursor: pointer;
+      }
+      .avatar-pick svg { width: 100%; height: 100%; display: block; border-radius: 50%; }
+      .avatar-pick[aria-pressed="true"] { border-color: var(--accent); background: rgba(232, 89, 12, 0.12); }
+      .profile-account { text-align: center; font-weight: 700; font-size: 0.92rem; line-height: 1.5; margin: 10px 0 0; }
+      .board-avatar { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; align-self: center; }
+      .board-avatar svg { width: 100%; height: 100%; display: block; }
       .link-btn { font: inherit; background: none; border: none; color: #fff; font-weight: 700; font-size: 0.9rem; text-decoration: underline; cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,0.3); margin-top: 6px; }
       @media (prefers-color-scheme: dark) { .link-btn { color: var(--ink); text-shadow: none; } }
 
@@ -212,7 +252,8 @@
         box-shadow: inset 0 0 0 4px rgba(0,0,0,0.08), 0 10px 24px var(--shadow);
         display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px;
       }
-      .field.playable { cursor: crosshair; }
+      .field.playable { cursor: crosshair; touch-action: none; }
+      .field.playable .hole { touch-action: none; }
       .field.demo { padding: 12px 10px 14px; gap: 10px 6px; pointer-events: none; }
       .hole {
         position: relative; aspect-ratio: 1 / 0.92; overflow: hidden;
@@ -267,7 +308,7 @@
       .board { width: 100%; }
       .board h3 { margin: 16px 0 6px; font-size: 1.05rem; font-weight: 900; text-align: center; }
       .board ol { list-style: none; margin: 0; padding: 0; }
-      .board li { display: flex; align-items: baseline; gap: 10px; padding: 7px 2px; border-top: 1px solid var(--line); font-weight: 700; }
+      .board li { display: flex; align-items: center; gap: 10px; padding: 7px 2px; border-top: 1px solid var(--line); font-weight: 700; }
       .board li:first-child { border-top: none; }
       .board .rank { font-weight: 900; min-width: 1.7em; text-align: right; font-variant-numeric: tabular-nums; }
       .board .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -354,7 +395,7 @@
   <body>
     <header>
       <h1>Whack-a-Mole</h1>
-      <p class="tagline">One sneaky mole, nine holes — bonk it before it ducks back down!</p>
+      <p class="tagline">One mole, nine holes — bonk it fast!</p>
     </header>
 
     <!-- ============ SCREEN: SIGN IN ============ -->
@@ -426,12 +467,13 @@
 
     <!-- ============ SCREEN: HOME ============ -->
     <section class="screen" id="screen-home" aria-label="Home">
+      <button class="profile-btn" type="button" id="profileBtn" aria-label="Profile settings"><span id="profileAvatarMini"></span></button>
       <div class="greeting">
         <p class="hello" id="homeGreeting">Hello!</p>
         <p class="who" id="homeWho"></p>
       </div>
       <div class="demo-wrap">
-        <p class="demo-label">Live demo — it plays itself</p>
+        <p class="demo-label">Live demo</p>
         <div class="field demo" id="demoField" role="img" aria-label="Demo of the game playing by itself"></div>
         <p class="demo-score">Demo score: <span id="demoScore">0</span></p>
       </div>
@@ -440,9 +482,8 @@
         <div class="home-row">
           <button class="btn btn-plain" type="button" id="rankingsBtn">🏆 Rankings</button>
           <button class="btn btn-plain" type="button" id="settingsBtn">⚙ Settings</button>
-          <button class="btn btn-plain" type="button" id="howBtn">How to Play</button>
+          <button class="icon-btn" type="button" id="howBtn" aria-label="How to play">?</button>
         </div>
-        <button class="link-btn" type="button" id="signOutBtn">Sign out</button>
       </div>
     </section>
 
@@ -461,6 +502,26 @@
         </div>
         <div class="btn-row">
           <button class="btn btn-primary" type="button" id="settingsBackBtn">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCREEN: PROFILE ============ -->
+    <section class="screen" id="screen-profile" aria-label="Profile settings">
+      <div class="panel">
+        <h2>Profile</h2>
+        <div class="profile-big" id="profileAvatarBig"></div>
+        <p class="sub">Pick your picture</p>
+        <div class="avatar-grid" id="avatarGrid" role="group" aria-label="Choose your picture"></div>
+        <label class="field-label" for="profileNickInput">Nickname</label>
+        <input class="text-input" id="profileNickInput" type="text" maxlength="20" autocomplete="nickname" />
+        <button class="btn btn-primary btn-block" type="button" id="saveNickBtn">Save nickname</button>
+        <p class="status" id="profileStatus" role="status"></p>
+        <p class="profile-account" id="profileAccount"></p>
+        <div class="btn-row">
+          <button class="btn btn-plain" type="button" id="profileSignOutBtn" hidden>Sign out</button>
+          <button class="btn btn-plain" type="button" id="profileSignInBtn" hidden>Sign in / Create account</button>
+          <button class="btn btn-primary" type="button" id="profileBackBtn">Done</button>
         </div>
       </div>
     </section>
@@ -620,6 +681,122 @@
           '<rect x="45" y="66" width="10" height="8" rx="2" fill="#fff"/>' +
           '</svg>';
 
+        // 8 built-in profile pictures (inline SVG — no uploads, no external files).
+        var AVATARS = {
+          mole:
+            '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle cx="50" cy="50" r="48" fill="#8fce6e"/>' +
+            '<ellipse cx="50" cy="56" rx="30" ry="32" fill="#9a6b4f"/>' +
+            '<ellipse cx="50" cy="68" rx="16" ry="14" fill="#d9b48f"/>' +
+            '<circle cx="26" cy="30" r="9" fill="#9a6b4f"/>' +
+            '<circle cx="74" cy="30" r="9" fill="#9a6b4f"/>' +
+            '<circle cx="26" cy="30" r="4.5" fill="#d9b48f"/>' +
+            '<circle cx="74" cy="30" r="4.5" fill="#d9b48f"/>' +
+            '<circle cx="38" cy="50" r="4.5" fill="#241a12"/>' +
+            '<circle cx="62" cy="50" r="4.5" fill="#241a12"/>' +
+            '<circle cx="39.5" cy="48.5" r="1.6" fill="#fff"/>' +
+            '<circle cx="63.5" cy="48.5" r="1.6" fill="#fff"/>' +
+            '<ellipse cx="50" cy="60" rx="7" ry="5" fill="#e88ca0"/>' +
+            '</svg>',
+          cat:
+            '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle cx="50" cy="50" r="48" fill="#ffd166"/>' +
+            '<path d="M22 44 L26 12 L48 32 Z" fill="#f4a259"/>' +
+            '<path d="M78 44 L74 12 L52 32 Z" fill="#f4a259"/>' +
+            '<path d="M28 38 L30 20 L42 30 Z" fill="#ffb4a2"/>' +
+            '<path d="M72 38 L70 20 L58 30 Z" fill="#ffb4a2"/>' +
+            '<circle cx="50" cy="58" r="29" fill="#f4a259"/>' +
+            '<circle cx="39" cy="54" r="4.5" fill="#241a12"/>' +
+            '<circle cx="61" cy="54" r="4.5" fill="#241a12"/>' +
+            '<path d="M46 64 L54 64 L50 69 Z" fill="#e88ca0"/>' +
+            '<path d="M50 69 Q50 74 44 74 M50 69 Q50 74 56 74" stroke="#8a5a33" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+            '<path d="M14 58 L30 60 M16 68 L30 64 M86 58 L70 60 M84 68 L70 64" stroke="#8a5a33" stroke-width="2" stroke-linecap="round"/>' +
+            '</svg>',
+          fox:
+            '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle cx="50" cy="50" r="48" fill="#ffe3c2"/>' +
+            '<path d="M22 46 L24 8 L50 32 Z" fill="#e8590c"/>' +
+            '<path d="M78 46 L76 8 L50 32 Z" fill="#e8590c"/>' +
+            '<path d="M28 38 L29 18 L42 30 Z" fill="#ffd8a8"/>' +
+            '<path d="M72 38 L71 18 L58 30 Z" fill="#ffd8a8"/>' +
+            '<circle cx="50" cy="60" r="28" fill="#e8590c"/>' +
+            '<ellipse cx="50" cy="72" rx="15" ry="10" fill="#fff"/>' +
+            '<circle cx="39" cy="56" r="4.5" fill="#241a12"/>' +
+            '<circle cx="61" cy="56" r="4.5" fill="#241a12"/>' +
+            '<ellipse cx="50" cy="68" rx="5" ry="4" fill="#241a12"/>' +
+            '</svg>',
+          panda:
+            '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle cx="50" cy="50" r="48" fill="#bde0fe"/>' +
+            '<circle cx="28" cy="30" r="11" fill="#212529"/>' +
+            '<circle cx="72" cy="30" r="11" fill="#212529"/>' +
+            '<circle cx="50" cy="56" r="30" fill="#fff"/>' +
+            '<ellipse cx="38" cy="54" rx="8" ry="11" fill="#212529" transform="rotate(-18 38 54)"/>' +
+            '<ellipse cx="62" cy="54" rx="8" ry="11" fill="#212529" transform="rotate(18 62 54)"/>' +
+            '<circle cx="39" cy="54" r="4" fill="#fff"/>' +
+            '<circle cx="61" cy="54" r="4" fill="#fff"/>' +
+            '<circle cx="39.5" cy="54.5" r="1.6" fill="#212529"/>' +
+            '<circle cx="61.5" cy="54.5" r="1.6" fill="#212529"/>' +
+            '<ellipse cx="50" cy="68" rx="5" ry="3.5" fill="#212529"/>' +
+            '<path d="M50 71 Q50 76 44 76 M50 71 Q50 76 56 76" stroke="#212529" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+            '</svg>',
+          robot:
+            '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle cx="50" cy="50" r="48" fill="#d0ebff"/>' +
+            '<path d="M50 30 L50 18" stroke="#868e96" stroke-width="4" stroke-linecap="round"/>' +
+            '<circle cx="50" cy="15" r="5" fill="#f76707"/>' +
+            '<rect x="24" y="30" width="52" height="46" rx="12" fill="#868e96"/>' +
+            '<circle cx="38" cy="50" r="6" fill="#4dabf7"/>' +
+            '<circle cx="62" cy="50" r="6" fill="#4dabf7"/>' +
+            '<circle cx="38" cy="50" r="2.5" fill="#fff"/>' +
+            '<circle cx="62" cy="50" r="2.5" fill="#fff"/>' +
+            '<path d="M40 64 L60 64" stroke="#495057" stroke-width="3" stroke-linecap="round"/>' +
+            '<rect x="18" y="46" width="6" height="14" rx="3" fill="#495057"/>' +
+            '<rect x="76" y="46" width="6" height="14" rx="3" fill="#495057"/>' +
+            '</svg>',
+          lion:
+            '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle cx="50" cy="50" r="48" fill="#ffe8a3"/>' +
+            '<circle cx="50" cy="54" r="33" fill="#f08c00"/>' +
+            '<circle cx="26" cy="30" r="8" fill="#ffd8a8"/>' +
+            '<circle cx="74" cy="30" r="8" fill="#ffd8a8"/>' +
+            '<circle cx="50" cy="56" r="24" fill="#ffd8a8"/>' +
+            '<circle cx="41" cy="52" r="4" fill="#241a12"/>' +
+            '<circle cx="59" cy="52" r="4" fill="#241a12"/>' +
+            '<ellipse cx="50" cy="64" rx="6" ry="4.5" fill="#b45309"/>' +
+            '<path d="M50 68 Q50 73 44 73 M50 68 Q50 73 56 73" stroke="#8a5a33" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+            '</svg>',
+          owl:
+            '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle cx="50" cy="50" r="48" fill="#e5dbff"/>' +
+            '<path d="M26 34 L22 14 L40 26 Z" fill="#9775fa"/>' +
+            '<path d="M74 34 L78 14 L60 26 Z" fill="#9775fa"/>' +
+            '<ellipse cx="50" cy="58" rx="31" ry="33" fill="#9775fa"/>' +
+            '<ellipse cx="50" cy="72" rx="14" ry="12" fill="#d0bfff"/>' +
+            '<circle cx="38" cy="50" r="11" fill="#fff"/>' +
+            '<circle cx="62" cy="50" r="11" fill="#fff"/>' +
+            '<circle cx="38" cy="50" r="5" fill="#241a12"/>' +
+            '<circle cx="62" cy="50" r="5" fill="#241a12"/>' +
+            '<circle cx="39.5" cy="48.5" r="1.6" fill="#fff"/>' +
+            '<circle cx="63.5" cy="48.5" r="1.6" fill="#fff"/>' +
+            '<path d="M46 60 L54 60 L50 67 Z" fill="#f08c00"/>' +
+            '</svg>',
+          frog:
+            '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+            '<circle cx="50" cy="50" r="48" fill="#b2f2bb"/>' +
+            '<circle cx="32" cy="30" r="12" fill="#51cf66"/>' +
+            '<circle cx="68" cy="30" r="12" fill="#51cf66"/>' +
+            '<circle cx="32" cy="30" r="6" fill="#fff"/>' +
+            '<circle cx="68" cy="30" r="6" fill="#fff"/>' +
+            '<circle cx="32" cy="30" r="3" fill="#241a12"/>' +
+            '<circle cx="68" cy="30" r="3" fill="#241a12"/>' +
+            '<circle cx="50" cy="60" r="29" fill="#51cf66"/>' +
+            '<path d="M36 62 Q50 74 64 62" stroke="#2b8a3e" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+            '<circle cx="30" cy="56" r="4" fill="#ff8787" opacity="0.6"/>' +
+            '<circle cx="70" cy="56" r="4" fill="#ff8787" opacity="0.6"/>' +
+            '</svg>'
+        };
+
         var SPEEDS = {
           easy:   { upMin: 950, upMax: 1400, gapMin: 320, gapMax: 600, desc: 'Easy — the mole stays up a long while and pops up gently. Perfect for warming up.' },
           normal: { upMin: 700, upMax: 1050, gapMin: 200, gapMax: 420, desc: 'Normal — a fair chase. The mole is quick, but a sharp eye keeps the clock alive.' },
@@ -638,11 +815,14 @@
         }
 
         /* ---------------- Screens ---------------- */
-        var screenIds = ['auth', 'nickname', 'guide', 'home', 'settings', 'difficulty', 'game', 'over', 'rankings'];
+        var screenIds = ['auth', 'nickname', 'guide', 'home', 'settings', 'difficulty', 'game', 'over', 'rankings', 'profile'];
         function show(name) {
           screenIds.forEach(function (s) {
             $('screen-' + s).classList.toggle('active', s === name);
           });
+          // Lock the page scroll while a game is running (mobile): the
+          // field must never slide under the player's finger.
+          document.body.classList.toggle('playing', name === 'game');
           if (name === 'home') startDemo(); else stopDemo();
           if (name !== 'game') stopMusic();
           window.scrollTo(0, 0);
@@ -721,11 +901,13 @@
           if (localAccounts[key]) {
             localAccounts[key].nickname = currentUser.nickname;
             localAccounts[key].best = Math.max(localAccounts[key].best || 0, currentUser.best || 0);
+            localAccounts[key].avatar = currentUser.avatar || 'mole';
           }
           if (db) {
             db.collection('profiles').doc(key).set({
               nickname: currentUser.nickname || '',
-              best: currentUser.best || 0
+              best: currentUser.best || 0,
+              avatar: currentUser.avatar || 'mole'
             }, { merge: true }).catch(function () {});
           }
         }
@@ -735,17 +917,17 @@
           if (db) {
             db.collection('profiles').doc(key).get().then(function (doc) {
               var d = doc.exists ? doc.data() : {};
-              done({ nickname: d.nickname || '', best: d.best || 0 });
-            }).catch(function () { done({ nickname: '', best: 0 }); });
+              done({ nickname: d.nickname || '', best: d.best || 0, avatar: d.avatar || 'mole' });
+            }).catch(function () { done({ nickname: '', best: 0, avatar: 'mole' }); });
           } else {
             var a = localAccounts[key];
-            done({ nickname: a ? (a.nickname || '') : '', best: a ? (a.best || 0) : 0 });
+            done({ nickname: a ? (a.nickname || '') : '', best: a ? (a.best || 0) : 0, avatar: a ? (a.avatar || 'mole') : 'mole' });
           }
         }
 
         function afterSignIn(email, isNew, presetNick) {
           loadProfile(email, function (prof) {
-            currentUser = { email: email, nickname: prof.nickname, best: prof.best || 0, isNew: !!isNew };
+            currentUser = { email: email, nickname: prof.nickname, best: prof.best || 0, avatar: prof.avatar || 'mole', isNew: !!isNew };
             // Nickname given once at sign-up is remembered — never asked again.
             if (!currentUser.nickname && presetNick) {
               currentUser.nickname = presetNick;
@@ -767,9 +949,9 @@
           if (!currentUser) { show('auth'); return; }
           $('homeGreeting').textContent = 'Hello, ' + (currentUser.nickname || 'player') + '!';
           $('homeWho').textContent = currentUser.guest
-            ? 'Playing as a guest · Best this visit: ' + (currentUser.best || 0) + ' · Sign in to save scores'
-            : 'Signed in as ' + currentUser.email + ' · Your high score: ' + (currentUser.best || 0);
-          $('signOutBtn').textContent = currentUser.guest ? 'Sign in / Create account' : 'Sign out';
+            ? 'Guest · Best: ' + (currentUser.best || 0)
+            : 'High score: ' + (currentUser.best || 0);
+          renderMiniAvatar();
           show('home');
         }
 
@@ -837,7 +1019,7 @@
             if (localAccounts[key] && localAccounts[key].provider === 'email') {
               done(); authError('This email already has an account — sign in instead.'); return;
             }
-            localAccounts[key] = { password: password, nickname: '', best: 0, provider: 'email' };
+            localAccounts[key] = { password: password, nickname: '', best: 0, avatar: 'mole', provider: 'email' };
             done(); afterSignIn(email, true, presetNick);
           } else {
             var acc = localAccounts[profileKey(email)];
@@ -885,16 +1067,15 @@
           if (nick.length < 2) { st.textContent = 'Please pick a nickname (at least 2 characters).'; st.classList.add('err'); $('nickInput').focus(); return; }
           if (pendingGuest) {
             pendingGuest = false;
-            currentUser = { email: '', nickname: nick, best: 0, isNew: true, guest: true };
+            currentUser = { email: '', nickname: nick, best: 0, avatar: 'mole', isNew: true, guest: true };
             sfxClick();
-            show('guide');
+            goHome();
             return;
           }
           currentUser.nickname = nick;
           saveProfile();
           sfxClick();
-          if (currentUser.isNew) { show('guide'); }
-          else { goHome(); }
+          goHome();
         });
         $('guideDoneBtn').addEventListener('click', function () { sfxClick(); goHome(); });
         $('guideSkipBtn').addEventListener('click', function () { sfxClick(); goHome(); });
@@ -919,6 +1100,7 @@
             var mine = currentUser && en.email && profileKey(en.email) === profileKey(currentUser.email) && en.nickname === currentUser.nickname;
             return '<li class="' + (i === 0 ? 'top1' : '') + (mine ? ' me' : '') + '">' +
               '<span class="rank">' + (i + 1) + '.</span>' +
+              '<span class="board-avatar">' + avatarSvg(en.avatar) + '</span>' +
               '<span class="name">' + escapeHtml(en.nickname || en.username || 'Player') + '</span>' +
               '<span class="mode">' + escapeHtml(en.mode || '') + '</span>' +
               '<span class="pts">' + en.score + '</span></li>';
@@ -948,11 +1130,12 @@
         function recordScore(finalScore, mode) {
           // Guests play freely, but only signed-in players save scores to the rankings.
           if (!currentUser || currentUser.guest || finalScore <= 0) return;
-          var entry = { nickname: currentUser.nickname, email: currentUser.email, score: finalScore, mode: mode, createdAt: Date.now() };
+          var entry = { nickname: currentUser.nickname, email: currentUser.email, score: finalScore, mode: mode, avatar: currentUser.avatar || 'mole', createdAt: Date.now() };
           localScores.push(entry);
           if (db) {
             db.collection('scores').add({
               nickname: entry.nickname, email: entry.email, score: entry.score, mode: entry.mode,
+              avatar: entry.avatar,
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             }).catch(function () {});
           }
@@ -1012,9 +1195,67 @@
         $('settingsBackBtn').addEventListener('click', function () { sfxClick(); goHome(); });
         $('rankBackBtn').addEventListener('click', function () { sfxClick(); goHome(); });
         $('diffHomeBtn').addEventListener('click', function () { sfxClick(); goHome(); });
-        $('signOutBtn').addEventListener('click', function () {
+        /* ---------------- Profile (avatar, nickname, account) ---------------- */
+        var AVATAR_NAMES = { mole: 'Mole', cat: 'Cat', fox: 'Fox', panda: 'Panda', robot: 'Robot', lion: 'Lion', owl: 'Owl', frog: 'Frog' };
+        function avatarSvg(id) { return AVATARS[id] || AVATARS.mole; }
+        function renderMiniAvatar() { $('profileAvatarMini').innerHTML = avatarSvg(currentUser ? currentUser.avatar : 'mole'); }
+        // Build the 8-picture picker grid once.
+        Object.keys(AVATARS).forEach(function (id) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'avatar-pick';
+          b.setAttribute('data-avatar', id);
+          b.setAttribute('aria-label', AVATAR_NAMES[id]);
+          b.setAttribute('aria-pressed', 'false');
+          b.innerHTML = AVATARS[id];
+          b.addEventListener('click', function () {
+            if (!currentUser) return;
+            currentUser.avatar = id;
+            saveProfile(); // signed-in: saved to Firestore; guests: kept for this visit only
+            renderMiniAvatar();
+            renderProfile();
+            sfxClick();
+          });
+          $('avatarGrid').appendChild(b);
+        });
+        function renderProfile() {
+          if (!currentUser) { show('auth'); return; }
+          $('profileAvatarBig').innerHTML = avatarSvg(currentUser.avatar);
+          $('profileNickInput').value = currentUser.nickname || '';
+          Array.prototype.forEach.call(document.querySelectorAll('.avatar-pick'), function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-avatar') === (currentUser.avatar || 'mole') ? 'true' : 'false');
+          });
+          if (currentUser.guest) {
+            $('profileAccount').textContent = 'Playing as a guest — sign in to save your scores to the rankings.';
+            $('profileSignOutBtn').hidden = true;
+            $('profileSignInBtn').hidden = false;
+          } else {
+            $('profileAccount').textContent = 'Signed in as ' + currentUser.email;
+            $('profileSignOutBtn').hidden = false;
+            $('profileSignInBtn').hidden = true;
+          }
+        }
+        $('profileBtn').addEventListener('click', function () { sfxClick(); $('profileStatus').textContent = ''; renderProfile(); show('profile'); });
+        $('profileBackBtn').addEventListener('click', function () { sfxClick(); goHome(); });
+        $('saveNickBtn').addEventListener('click', function () {
+          var nick = $('profileNickInput').value.trim();
+          if (nick.length < 2) { $('profileStatus').textContent = 'Nickname needs at least 2 characters.'; $('profileStatus').classList.add('err'); $('profileNickInput').focus(); return; }
+          currentUser.nickname = nick;
+          saveProfile();
+          $('profileStatus').textContent = 'Nickname saved!';
+          $('profileStatus').classList.remove('err');
+          sfxClick();
+          goHome();
+        });
+        $('profileSignOutBtn').addEventListener('click', function () {
           sfxClick();
           if (auth) auth.signOut().catch(function () {});
+          currentUser = null;
+          setAuthMode('signin');
+          show('auth');
+        });
+        $('profileSignInBtn').addEventListener('click', function () {
+          sfxClick();
           currentUser = null;
           setAuthMode('signin');
           show('auth');
@@ -1047,6 +1288,9 @@
           field.appendChild(hole);
           holes.push(hole);
         }
+        // Never let the page scroll while a game is running (mobile swipes).
+        $('screen-game').addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+
         var score = 0, timeLeft = GAME_SECONDS, elapsed = 0, isGolden = false;
         var playing = false, activeHole = -1, lastHole = -1;
         var moleTimer = null, clockTimer = null;
